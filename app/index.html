@@ -53,6 +53,7 @@ tr:nth-child(even) td{background:#fdfaf0}
         <div style="flex:0 0 140px"><label>المدة</label><select id="months"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="12" selected>سنة</option><option value="24">سنتين</option></select></div>
         <div style="flex:0 0 130px"><button class="gold" id="genBtn" style="width:100%">توليد الكود</button></div>
       </div>
+      <div id="noToken" class="msg err hide">حط GitHub Token في الإعدادات الأول عشان تقدر تولّد أكواد — من غيره الكود هيتولّد بس مش هيتحفظ على الموقع، والصيدلية مش هتستلم الاشتراك.</div>
       <div id="genOut"></div>
     </div></div>
 
@@ -148,6 +149,7 @@ $('#loginBtn').onclick=async()=>{
   if($('#pass').value!==cfg.pass){msg($('#loginMsg'),'كلمة السر غلط','err');return;}
   $('#loginCard').classList.add('hide');$('#app').classList.remove('hide');
   $('#token').value=cfg.token||'';
+  refreshTokenState();
   setTimeout(()=>{ const sh=$('#shop'); if(sh){ sh.focus(); sh.select(); } },60);
   await loadFromSite();
 };
@@ -164,9 +166,14 @@ $('#genBtn').onclick=async()=>{
 $('#shop').addEventListener('input',()=>{ const v=$('#shop').value.trim(); if(v){ $('#genOut').innerHTML=''; } });
 $('#saveBtn').onclick=()=>saveToSite();
 $('#loadBtn').onclick=()=>loadFromSite();
-$('#saveToken').onclick=async()=>{cfg.token=$('#token').value.trim();await window.adminApi.setConfig({token:cfg.token});msg($('#syncMsg'),'اتحفظ التوكن على الجهاز','ok');};
+$('#saveToken').onclick=async()=>{cfg.token=$('#token').value.trim();await window.adminApi.setConfig({token:cfg.token});refreshTokenState();msg($('#syncMsg'),cfg.token?'اتحفظ التوكن على الجهاز ✓ — تقدر تولّد أكواد وتحفظها على الموقع':'التوكن فاضي — الحفظ على الموقع مش هيشتغل',cfg.token?'ok':'err');};
 $('#savePass').onclick=async()=>{const p=$('#newPass').value.trim();if(p.length<4){alert('كلمة السر 4 حروف على الأقل');return;}cfg.pass=p;await window.adminApi.setConfig({pass:p});$('#newPass').value='';alert('اتغيرت كلمة السر');};
 
+function refreshTokenState(){
+  const has=!!(cfg.token&&cfg.token.trim());
+  const n=$('#noToken'); if(n) n.classList.toggle('hide',has);
+  const g=$('#genBtn'); if(g) g.classList.toggle('gold',has);
+}
 (async()=>{cfg=await window.adminApi.getConfig();})();
 </script>
 </body>
