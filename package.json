@@ -1,0 +1,19 @@
+{
+  "name": "hm-fly-admin",
+  "productName": "HM Fly Admin",
+  "version": "1.0.0",
+  "description": "HM Fly Admin - لوحة أكواد اشتراك الصيدليات",
+  "main": "main.js",
+  "author": "Mohamed Memy Atallah",
+  "license": "UNLICENSED",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win nsis --publish never" },
+  "devDependencies": { "electron": "^31.7.7", "electron-builder": "^24.13.3" },
+  "build": {
+    "appId": "com.hmfly.admin",
+    "productName": "HM Fly Admin",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "app/**/*", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico", "artifactName": "HM.Fly.Admin.Setup.${version}.exe" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "HM Fly Admin", "runAfterFinish": true, "deleteAppDataOnUninstall": false }
+  }
+}
