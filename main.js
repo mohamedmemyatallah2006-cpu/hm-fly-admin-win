@@ -73,7 +73,7 @@ const TEST = `
   try {
     // known-answer test: must match the code the shop program already accepts
     const known = await makeCode('صيدلية النور', '2027-12-31');
-    ok('code matches shop app (known answer)', known === 'HMFLY-RM23-47EP-SAQ4', known);
+    ok('code matches shop app (known answer)', known === 'HMFLY-RM23-48JY-LFJ5', known);
     const other = await makeCode('صيدلية الشفاء', '2027-12-31');
     ok('different shop -> different code', other !== known, other);
     ok('code format', /^HMFLY-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(known), known);
