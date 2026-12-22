@@ -88,7 +88,8 @@ const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 function enc(v,len){let o='';for(let i=0;i<len;i++){o=ALPHA[v%32]+o;v=Math.floor(v/32);}return o;}
 async function makeCode(shop,expISO){
   const sh=await bits('shop|'+norm(shop),10);
-  const dn=Math.floor((new Date(expISO+'T00:00:00').getTime()-DAY0)/86400000);
+  const p=String(expISO).slice(0,10).split('-').map(Number);
+  const dn=Math.floor((Date.UTC(p[0],p[1]-1,p[2])-DAY0)/86400000);
   const sig=await bits('sig|'+sh+'|'+dn+'|'+SECRET,30);
   const raw=enc(sh,2)+enc(dn,4)+enc(sig,6);
   return 'HMFLY-'+raw.slice(0,4)+'-'+raw.slice(4,8)+'-'+raw.slice(8,12);
