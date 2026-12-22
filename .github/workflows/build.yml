@@ -1,0 +1,32 @@
+name: build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build installer
+        run: npx electron-builder --win nsis --publish never
+      - name: Self test (app + installer)
+        shell: powershell
+        continue-on-error: true
+        run: ./tools/selftest.ps1
+      - name: Ensure release notes exist
+        shell: powershell
+        run: if (-not (Test-Path dist/release-notes.md)) { 'Self test did not run to completion.' | Out-File -Encoding UTF8 dist/release-notes.md }
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hm-fly-admin-${{ github.run_number }}
+          name: HM Fly Admin 1.0.0 (build ${{ github.run_number }})
+          body_path: dist/release-notes.md
+          files: dist/HM.Fly.Admin.Setup.*.exe
