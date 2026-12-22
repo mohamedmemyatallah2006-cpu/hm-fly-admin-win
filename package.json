@@ -1,7 +1,7 @@
 {
   "name": "hm-fly-admin",
   "productName": "HM Fly Admin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "HM Fly Admin - لوحة أكواد اشتراك الصيدليات",
   "main": "main.js",
   "author": "Mohamed Memy Atallah",
