@@ -41,7 +41,7 @@ tr:nth-child(even) td{background:#fdfaf0}
 <header><img src="icon.png" alt="HM Fly"><div><h1>HM Fly Admin — لوحة أكواد الاشتراك</h1><div class="sub">توليد · تجديد · إيقاف · حذف — والحفظ على الموقع</div></div></header>
 <main>
   <div class="card" id="loginCard"><h2>دخول اللوحة</h2><div class="bd">
-    <div class="row"><div><label>كلمة سر اللوحة</label><input id="pass" type="password" placeholder="••••"></div><div style="flex:0 0 120px"><button class="primary" id="loginBtn" style="width:100%">دخول</button></div></div>
+    <div class="row"><div><label>كلمة سر اللوحة</label><input id="pass" type="password" placeholder="••••" autocomplete="off" spellcheck="false"></div><div style="flex:0 0 120px"><button class="primary" id="loginBtn" style="width:100%">دخول</button></div></div>
     <div class="hint">أول مرة: <b>0000</b> — غيّرها من الإعدادات بعد الدخول.</div>
     <div id="loginMsg"></div>
   </div></div>
@@ -49,7 +49,7 @@ tr:nth-child(even) td{background:#fdfaf0}
   <div id="app" class="hide">
     <div class="card"><h2>توليد كود جديد <span id="dirty" class="badge b-dirty hide">فيه تغييرات مش محفوظة على الموقع</span></h2><div class="bd">
       <div class="row">
-        <div><label>اسم الصيدلية (زي ما هيتكتب في برنامج الصيدلية)</label><input id="shop" placeholder="صيدلية النور"></div>
+        <div><label>اسم الصيدلية (زي ما هيتكتب في برنامج الصيدلية)</label><input id="shop" placeholder="صيدلية النور" autocomplete="off" spellcheck="false" dir="auto"></div>
         <div style="flex:0 0 140px"><label>المدة</label><select id="months"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="12" selected>سنة</option><option value="24">سنتين</option></select></div>
         <div style="flex:0 0 130px"><button class="gold" id="genBtn" style="width:100%">توليد الكود</button></div>
       </div>
@@ -66,8 +66,14 @@ tr:nth-child(even) td{background:#fdfaf0}
     </div></div>
 
     <div class="card"><h2>الإعدادات</h2><div class="bd">
-      <div class="row"><div><label>GitHub Token (صلاحية Contents على repo memy-apps)</label><input id="token" placeholder="github_pat_..." style="direction:ltr"></div><div style="flex:0 0 120px"><button id="saveToken">حفظ التوكن</button></div></div>
-      <div class="row"><div><label>كلمة سر اللوحة الجديدة</label><input id="newPass" placeholder="اختياري"></div><div style="flex:0 0 120px"><button id="savePass">تغيير</button></div></div>
+      <div class="row"><div><label>GitHub Token (صلاحية Contents على repo memy-apps)</label><input id="token" placeholder="github_pat_..." style="direction:ltr" autocomplete="off" spellcheck="false"></div><div style="flex:0 0 120px"><button id="saveToken">حفظ التوكن</button></div></div>
+      <div class="row"><div><label>كلمة سر اللوحة الجديدة</label><input id="newPass" placeholder="اختياري" autocomplete="off" spellcheck="false"></div><div style="flex:0 0 120px"><button id="savePass">تغيير</button></div></div>
+      <div class="hint" style="background:#f7ecc9;border:1px solid #e2cf9c;border-radius:6px;padding:8px 10px;line-height:1.9">
+        <b>إيه هو الـ Token وليه؟</b><br>
+        الـ Token ده مفتاح ربط اللوحة دي بموقعك على جيت هب، وهو اللي بيخلي الأكواد اللي بتولّدها تتكتب على الموقع اللي برنامج الصيدلية بيقرأ منه.<br>
+        بتعمله مرة واحدة وتحطه هنا، والبرنامج بيحفظه على الجهاز ويفضل شغال بعد كده من غير ما تدخله تاني.<br>
+        من غيره: البرنامج بيولّد الكود ويعرضه، لكن <b>مش بيقدر يحفظه على الموقع</b> — فالصيدلية مش هتستلم الاشتراك، والبرنامج هيقولك بالعربي إن الحفظ فشل.
+      </div>
       <div class="hint">الملف بيتحفظ في <span class="code">memy-apps/licenses-fly.json</span> وبرنامج الصيدلية بيقراه من <span class="code">mohamedmemyatallah2006-cpu.github.io/memy-apps/licenses-fly.json</span>. الكود مش بيتفعّل عند العميل غير لما يتحفظ على الموقع — لو النت قطع، البرنامج هيقولك إن الحفظ فشل ومش هيدّعي إنه نجح.</div>
     </div></div>
   </div>
@@ -142,6 +148,7 @@ $('#loginBtn').onclick=async()=>{
   if($('#pass').value!==cfg.pass){msg($('#loginMsg'),'كلمة السر غلط','err');return;}
   $('#loginCard').classList.add('hide');$('#app').classList.remove('hide');
   $('#token').value=cfg.token||'';
+  setTimeout(()=>{ const sh=$('#shop'); if(sh){ sh.focus(); sh.select(); } },60);
   await loadFromSite();
 };
 $('#genBtn').onclick=async()=>{
@@ -154,6 +161,7 @@ $('#genBtn').onclick=async()=>{
   msg($('#genOut'),'الكود: '+code+' — ينتهي '+expires+' — لسه محتاج تحفظه على الموقع','err');
   $('#shop').value='';
 };
+$('#shop').addEventListener('input',()=>{ const v=$('#shop').value.trim(); if(v){ $('#genOut').innerHTML=''; } });
 $('#saveBtn').onclick=()=>saveToSite();
 $('#loadBtn').onclick=()=>loadFromSite();
 $('#saveToken').onclick=async()=>{cfg.token=$('#token').value.trim();await window.adminApi.setConfig({token:cfg.token});msg($('#syncMsg'),'اتحفظ التوكن على الجهاز','ok');};
