@@ -15,16 +15,18 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1180, height: 780, minWidth: 1000, minHeight: 660, title: 'HM Fly Admin',
     backgroundColor: '#f8f2e2', icon: path.join(__dirname, 'build', 'icon.ico'),
-    autoHideMenuBar: true, show: false,
+    autoHideMenuBar: true, show: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false }
   });
   Menu.setApplicationMenu(null);
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
-  win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.once('ready-to-show', () => { win.maximize(); win.show(); win.focus(); win.webContents.focus(); });
+  win.on('focus', () => { try { win.webContents.focus(); } catch (e) {} });
+  win.webContents.on('did-finish-load', () => { try { win.focus(); win.webContents.focus(); } catch (e) {} });
 }
 
-app.commandLine.appendSwitch('disable-gpu');
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 app.whenReady().then(() => {
   ipcMain.handle('cfg:get', () => { const c = readCfg(); return { pass: c.pass || '0000', token: c.token || '' }; });
   ipcMain.handle('cfg:set', (_e, c) => writeCfg(Object.assign(readCfg(), c)));
