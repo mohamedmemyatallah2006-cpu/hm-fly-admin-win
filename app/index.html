@@ -1,0 +1,164 @@
+<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<title>HM Fly Admin — لوحة أكواد الاشتراك</title>
+<style>
+:root{--wine:#6d1b33;--gold:#c9a227;--cream:#f8f2e2;--line:#e2d0a4;--ink:#3a2a1a}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:var(--cream);color:var(--ink);direction:rtl;font-size:13px}
+header{background:linear-gradient(180deg,#7a2039,#5f1529);color:#fbeecb;padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:3px solid #a9812f}
+header img{width:38px;height:38px;border-radius:7px}
+header h1{font-size:16px;margin:0}
+header .sub{font-size:11px;color:#e3cba2}
+main{max-width:1060px;margin:12px auto;padding:0 12px;display:flex;flex-direction:column;gap:10px}
+.card{background:#fffdf7;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.card h2{font-size:12.5px;margin:0;padding:7px 12px;background:linear-gradient(180deg,#f7ecce,#efe0ba);color:var(--wine);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.bd{padding:12px;display:flex;flex-direction:column;gap:8px}
+label{font-size:11px;color:#8a7a63;font-weight:600;display:block;margin-bottom:3px}
+input,select{width:100%;height:32px;border:1px solid #d8c69c;border-radius:5px;padding:0 9px;font-size:13px;background:#fffdf6;font-family:inherit}
+button{height:32px;padding:0 13px;border-radius:5px;border:1px solid #d9c79b;background:linear-gradient(180deg,#fbf3de,#f1e5c8);color:#5b3a12;font-weight:600;font-size:12.5px;cursor:pointer;font-family:inherit}
+button.primary{background:linear-gradient(180deg,#822845,#5f1529);color:#fbeecb;border-color:#4d1122}
+button.gold{background:linear-gradient(180deg,#ecd188,#c9a227);color:#3f2708;border-color:#a9812f}
+button.sm{height:26px;padding:0 9px;font-size:11.5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>div{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#ecd9a8;color:#5b3a12;padding:6px;text-align:right;font-size:11.5px}
+td{padding:6px;border-bottom:1px dashed #efe3c8}
+tr:nth-child(even) td{background:#fdfaf0}
+.code{font-family:monospace;direction:ltr;display:inline-block;font-weight:700;color:var(--wine)}
+.badge{padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:700}
+.b-ok{background:#e2f2e6;color:#1f7a45}.b-stop{background:#fbe3e1;color:#b3271e}.b-exp{background:#f7ecc9;color:#7a5a12}.b-dirty{background:#fbe3e1;color:#b3271e}
+.msg{font-size:12px;padding:7px 10px;border-radius:5px;background:#f7ecc9;border:1px solid #e2cf9c}
+.msg.err{background:#fbe3e1;border-color:#efc0bc;color:#8c1d16}
+.msg.ok{background:#e2f2e6;border-color:#bcdcc6;color:#1f5c38}
+.hint{font-size:11px;color:#8a7a63;line-height:1.7}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><img src="icon.png" alt="HM Fly"><div><h1>HM Fly Admin — لوحة أكواد الاشتراك</h1><div class="sub">توليد · تجديد · إيقاف · حذف — والحفظ على الموقع</div></div></header>
+<main>
+  <div class="card" id="loginCard"><h2>دخول اللوحة</h2><div class="bd">
+    <div class="row"><div><label>كلمة سر اللوحة</label><input id="pass" type="password" placeholder="••••"></div><div style="flex:0 0 120px"><button class="primary" id="loginBtn" style="width:100%">دخول</button></div></div>
+    <div class="hint">أول مرة: <b>0000</b> — غيّرها من الإعدادات بعد الدخول.</div>
+    <div id="loginMsg"></div>
+  </div></div>
+
+  <div id="app" class="hide">
+    <div class="card"><h2>توليد كود جديد <span id="dirty" class="badge b-dirty hide">فيه تغييرات مش محفوظة على الموقع</span></h2><div class="bd">
+      <div class="row">
+        <div><label>اسم الصيدلية (زي ما هيتكتب في برنامج الصيدلية)</label><input id="shop" placeholder="صيدلية النور"></div>
+        <div style="flex:0 0 140px"><label>المدة</label><select id="months"><option value="1">شهر</option><option value="3">3 شهور</option><option value="6">6 شهور</option><option value="12" selected>سنة</option><option value="24">سنتين</option></select></div>
+        <div style="flex:0 0 130px"><button class="gold" id="genBtn" style="width:100%">توليد الكود</button></div>
+      </div>
+      <div id="genOut"></div>
+    </div></div>
+
+    <div class="card"><h2>الأكواد <span id="count" class="badge b-ok"></span></h2><div class="bd" style="padding:0">
+      <table><thead><tr><th>الصيدلية</th><th>الكود</th><th>ينتهي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="bd" style="flex-direction:row;gap:8px;flex-wrap:wrap;padding:10px 12px">
+        <button class="primary" id="saveBtn">حفظ على الموقع (GitHub)</button>
+        <button id="loadBtn">تحميل من الموقع</button>
+        <span id="syncMsg" class="hint" style="margin-right:auto"></span>
+      </div>
+    </div></div>
+
+    <div class="card"><h2>الإعدادات</h2><div class="bd">
+      <div class="row"><div><label>GitHub Token (صلاحية Contents على repo memy-apps)</label><input id="token" placeholder="github_pat_..." style="direction:ltr"></div><div style="flex:0 0 120px"><button id="saveToken">حفظ التوكن</button></div></div>
+      <div class="row"><div><label>كلمة سر اللوحة الجديدة</label><input id="newPass" placeholder="اختياري"></div><div style="flex:0 0 120px"><button id="savePass">تغيير</button></div></div>
+      <div class="hint">الملف بيتحفظ في <span class="code">memy-apps/licenses-fly.json</span> وبرنامج الصيدلية بيقراه من <span class="code">mohamedmemyatallah2006-cpu.github.io/memy-apps/licenses-fly.json</span>. الكود مش بيتفعّل عند العميل غير لما يتحفظ على الموقع — لو النت قطع، البرنامج هيقولك إن الحفظ فشل ومش هيدّعي إنه نجح.</div>
+    </div></div>
+  </div>
+</main>
+<script>
+const ALPHA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const SECRET='HMFLY|2026|PHARMA|KEY|9F3A7C21';
+const DAY0=Date.UTC(2025,0,1);
+const FILE='licenses-fly.json';
+let list=[], dirty=false, cfg={pass:'0000',token:''};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayISO=()=>new Date().toISOString().slice(0,10);
+function addMonths(iso,m){const d=new Date(iso+'T00:00:00');d.setMonth(d.getMonth()+m);return d.toISOString().slice(0,10);}
+function msg(el,text,kind){el.innerHTML='<div class="msg '+(kind||'')+'">'+esc(text)+'</div>';}
+async function bits(str,n){const d=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)));let v=0n;for(let i=0;i<8;i++)v=(v<<8n)|BigInt(d[i]);return Number(v>>(64n-BigInt(n)));}
+const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
+function enc(v,len){let o='';for(let i=0;i<len;i++){o=ALPHA[v%32]+o;v=Math.floor(v/32);}return o;}
+async function makeCode(shop,expISO){
+  const sh=await bits('shop|'+norm(shop),10);
+  const dn=Math.floor((new Date(expISO+'T00:00:00').getTime()-DAY0)/86400000);
+  const sig=await bits('sig|'+sh+'|'+dn+'|'+SECRET,30);
+  const raw=enc(sh,2)+enc(dn,4)+enc(sig,6);
+  return 'HMFLY-'+raw.slice(0,4)+'-'+raw.slice(4,8)+'-'+raw.slice(8,12);
+}
+function setDirty(v){dirty=v;const b=$('#dirty');if(b)b.classList.toggle('hide',!v);}
+
+function render(){
+  $('#rows').innerHTML=list.map((c,i)=>{
+    const exp=new Date(c.expires+'T23:59:59');
+    const state=c.status==='stopped'?'stopped':(exp.getTime()<Date.now()?'expired':'active');
+    const badge=state==='active'?'<span class="badge b-ok">شغال</span>':state==='stopped'?'<span class="badge b-stop">متوقف</span>':'<span class="badge b-exp">منتهي</span>';
+    return '<tr><td>'+esc(c.shop)+'</td><td><span class="code">'+esc(c.code)+'</span></td><td>'+esc(c.expires)+'</td><td>'+badge+'</td><td>'+
+      '<button class="sm" data-copy="'+i+'">نسخ</button> <button class="sm" data-renew="'+i+'">تجديد سنة</button> '+
+      '<button class="sm" data-toggle="'+i+'">'+(c.status==='stopped'?'تشغيل':'إيقاف')+'</button> <button class="sm" data-del="'+i+'">حذف</button></td></tr>';
+  }).join('')||'<tr><td colspan="5" style="text-align:center;color:#8a7a63;padding:16px">مفيش أكواد لسه</td></tr>';
+  $('#count').textContent=list.length+' كود';
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(list[+b.dataset.copy].code);b.textContent='تم النسخ';});
+  document.querySelectorAll('[data-renew]').forEach(b=>b.onclick=async()=>{
+    const c=list[+b.dataset.renew];const base=c.expires>todayISO()?c.expires:todayISO();
+    c.expires=addMonths(base,12);c.code=await makeCode(c.shop,c.expires);setDirty(true);render();
+    msg($('#syncMsg'),'اتجدد محلياً — لسه محتاج «حفظ على الموقع» عشان العميل يستلمه','err');
+  });
+  document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{
+    const c=list[+b.dataset.toggle];c.status=c.status==='stopped'?'active':'stopped';setDirty(true);render();
+    msg($('#syncMsg'),'اتغيرت الحالة محلياً — احفظ على الموقع','err');
+  });
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    if(!confirm('حذف كود '+list[+b.dataset.del].shop+'؟'))return;
+    list.splice(+b.dataset.del,1);setDirty(true);render();msg($('#syncMsg'),'اتحذف محلياً — احفظ على الموقع','err');
+  });
+}
+
+async function loadFromSite(){
+  msg($('#syncMsg'),'بيحمّل...','');
+  const r=await window.adminApi.ghGet(FILE);
+  if(!r.ok){msg($('#syncMsg'),'فشل التحميل: '+r.error,'err');return false;}
+  if(r.missing){msg($('#syncMsg'),'مفيش ملف على الموقع لسه — أول حفظ هيعمله','');return true;}
+  try{const j=JSON.parse(r.content);list=Array.isArray(j.codes)?j.codes:[];setDirty(false);render();msg($('#syncMsg'),'اتحمّل '+list.length+' كود من الموقع','ok');return true;}
+  catch(e){msg($('#syncMsg'),'الملف على الموقع مش صالح: '+e.message,'err');return false;}
+}
+async function saveToSite(){
+  msg($('#syncMsg'),'بيحفظ...','');
+  const r=await window.adminApi.ghPut(FILE, JSON.stringify({codes:list},null,1), 'HM Fly licenses update '+new Date().toISOString());
+  if(r.ok){setDirty(false);msg($('#syncMsg'),'اتحفظ على الموقع ✓ — الصيدلية هتستلمه أول ما تفتح البرنامج بالنت','ok');return {ok:true};}
+  msg($('#syncMsg'),'فشل الحفظ — الكود مش على الموقع: '+r.error,'err');
+  return {ok:false,error:r.error};
+}
+
+$('#loginBtn').onclick=async()=>{
+  if($('#pass').value!==cfg.pass){msg($('#loginMsg'),'كلمة السر غلط','err');return;}
+  $('#loginCard').classList.add('hide');$('#app').classList.remove('hide');
+  $('#token').value=cfg.token||'';
+  await loadFromSite();
+};
+$('#genBtn').onclick=async()=>{
+  const shop=$('#shop').value.trim();
+  if(!shop){msg($('#genOut'),'اكتب اسم الصيدلية الأول','err');return;}
+  const expires=addMonths(todayISO(),+$('#months').value);
+  const code=await makeCode(shop,expires);
+  list.unshift({shop,code,expires,status:'active',created:todayISO()});
+  setDirty(true);render();
+  msg($('#genOut'),'الكود: '+code+' — ينتهي '+expires+' — لسه محتاج تحفظه على الموقع','err');
+  $('#shop').value='';
+};
+$('#saveBtn').onclick=()=>saveToSite();
+$('#loadBtn').onclick=()=>loadFromSite();
+$('#saveToken').onclick=async()=>{cfg.token=$('#token').value.trim();await window.adminApi.setConfig({token:cfg.token});msg($('#syncMsg'),'اتحفظ التوكن على الجهاز','ok');};
+$('#savePass').onclick=async()=>{const p=$('#newPass').value.trim();if(p.length<4){alert('كلمة السر 4 حروف على الأقل');return;}cfg.pass=p;await window.adminApi.setConfig({pass:p});$('#newPass').value='';alert('اتغيرت كلمة السر');};
+
+(async()=>{cfg=await window.adminApi.getConfig();})();
+</script>
+</body>
+</html>
